@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaterFlow | Water Supply & Tanker Optimizer</title>
+  <style>
+    :root {
+      --navy: #123047;
+      --blue: #1677a8;
+      --cyan: #dff4f8;
+      --teal: #159b91;
+      --ink: #203443;
+      --muted: #718391;
+      --paper: #f4f8fa;
+      --white: #ffffff;
+      --line: #e4edf1;
+      --orange: #f0a34a;
+      --red: #df6868;
+      --green: #239b70;
+      --shadow: 0 12px 32px rgba(26, 66, 86, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--paper); color: var(--ink);
+    }
+    header {
+      background: linear-gradient(115deg, #10354d, #167ba5);
+      color: white; padding: 22px clamp(18px, 4vw, 54px);
+    }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; max-width:1400px; margin:auto; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:800; letter-spacing:.2px; }
+    .brand-mark { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; background:rgba(255,255,255,.17); font-size:23px; }
+    .top-note { font-size:13px; color:#d7edf5; }
+    .hero { max-width:1400px; margin:34px auto 8px; }
+    .eyebrow { color:#9ee7e4; font-size:12px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; }
+    h1 { max-width:760px; margin:10px 0 12px; font-size:clamp(29px, 4vw, 46px); line-height:1.12; }
+    .hero p { max-width:700px; margin:0; color:#dcecf2; line-height:1.65; font-size:15px; }
+    main { max-width:1400px; margin:26px auto 60px; padding:0 clamp(16px, 4vw, 54px); }
+    .section-heading { display:flex; align-items:end; justify-content:space-between; gap:14px; margin:28px 0 14px; }
+    h2 { margin:0; font-size:20px; color:var(--navy); }
+    .sub { color:var(--muted); font-size:13px; margin-top:5px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .stat, .panel { background:var(--white); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); }
+    .stat { padding:18px; }
+    .stat-top { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px; }
+    .stat-icon { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:var(--cyan); font-size:18px; }
+    .stat strong { display:block; font-size:29px; margin:12px 0 4px; color:var(--navy); }
+    .stat small { color:var(--muted); font-size:12px; }
+    .content-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr); gap:16px; align-items:start; }
+    .panel { padding:20px; }
+    .panel-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+    .panel-title h3 { margin:0; font-size:16px; color:var(--navy); }
+    .pill { padding:6px 10px; border-radius:30px; background:#e8f7f5; color:#137d75; font-size:11px; font-weight:800; }
+    .area-list { display:grid; gap:11px; }
+    .area { border:1px solid var(--line); border-radius:13px; padding:13px; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+    .area h4 { margin:0 0 5px; font-size:14px; }
+    .area-meta { color:var(--muted); font-size:12px; line-height:1.5; }
+    .level-wrap { width:115px; }
+    .level-label { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:6px; }
+    .bar { height:8px; border-radius:20px; background:#edf2f4; overflow:hidden; }
+    .bar span { display:block; height:100%; border-radius:20px; background:var(--teal); }
+    .bar.low span { background:var(--red); }
+    .bar.mid span { background:var(--orange); }
+    .priority { font-size:11px; font-weight:800; margin-top:7px; display:inline-block; }
+    .high { color:var(--red); } .medium { color:#c17a22; } .low { color:var(--green); }
+    label { display:block; color:#536978; font-size:12px; font-weight:700; margin:0 0 6px; }
+    input, select { width:100%; padding:11px 12px; border:1px solid #dce7ec; border-radius:10px; font:inherit; font-size:13px; color:var(--ink); background:white; outline:none; }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,119,168,.1); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .field.full { grid-column:1/-1; }
+    button { border:0; cursor:pointer; border-radius:10px; padding:11px 15px; font-weight:800; font-size:13px; transition:.18s; }
+    button:hover { transform:translateY(-1px); filter:brightness(.97); }
+    .primary { background:var(--blue); color:white; }
+    .secondary { background:#e9f4f7; color:#17617f; }
+    .success { background:#e6f6ef; color:#14734f; }
+    .danger { background:#fff0ef; color:#b84d4d; padding:8px 10px; }
+    .form-actions { display:flex; gap:9px; margin-top:14px; flex-wrap:wrap; }
+    .route-list { display:grid; gap:10px; }
+    .route-item { display:grid; grid-template-columns:30px 1fr auto; align-items:center; gap:10px; padding:11px; border:1px solid var(--line); border-radius:12px; }
+    .route-number { width:28px; height:28px; display:grid; place-items:center; background:#e7f4f8; color:#176b8e; border-radius:9px; font-weight:900; font-size:12px; }
+    .route-item strong { font-size:13px; display:block; }
+    .route-item small { display:block; color:var(--muted); margin-top:4px; font-size:11px; }
+    .route-score { font-size:11px; color:#147d73; font-weight:800; }
+    .notice { background:#fff8e9; color:#805c20; border:1px solid #f5e5c5; border-radius:12px; padding:12px; font-size:12px; line-height:1.5; margin-top:14px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:520px; }
+    th,td { padding:12px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:12px; }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+    td strong { color:var(--navy); }
+    .empty { text-align:center; color:var(--muted); padding:22px; font-size:13px; }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+    @media(max-width:900px) { .stats{grid-template-columns:repeat(2,1fr)} .content-grid{grid-template-columns:1fr} }
+    @media(max-width:520px) { .stats{grid-template-columns:1fr 1fr;gap:9px} .stat{padding:13px} .stat strong{font-size:24px} .form-grid{grid-template-columns:1fr} .field.full{grid-column:auto} .top-note{display:none} .area{grid-template-columns:1fr} .level-wrap{width:100%} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand"><div class="brand-mark">💧</div> WaterFlow</div>
+      <div class="top-note">SMART WATER DISTRIBUTION • DEMO DASHBOARD</div>
+    </div>
+    <div class="hero">
+      <div class="eyebrow">A smarter way to manage water</div>
+      <h1>Intermittent Water Supply &amp; Tanker Optimizer</h1>
+      <p>Monitor water availability, identify areas with urgent demand, and create a priority-based tanker delivery plan for communities affected by irregular water supply.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-heading">
+      <div><h2>Supply overview</h2><div class="sub">A quick snapshot of the sample service areas</div></div>
+      <span class="pill" id="todayLabel">LIVE DEMO</span>
+    </div>
+    <section class="stats">
+      <div class="stat"><div class="stat-top">Areas monitored <span class="stat-icon">📍</span></div><strong id="areaCount">4</strong><small>Neighbourhoods in the dashboard</small></div>
+      <div class="stat"><div class="stat-top">Critical areas <span class="stat-icon">⚠️</span></div><strong id="criticalCount">2</strong><small>Tank level at or below 25%</small></div>
+      <div class="stat"><div class="stat-top">Tanker capacity <span class="stat-icon">🚚</span></div><strong>10,000 L</strong><small>Illustrative capacity per tanker</small></div>
+      <div class="stat"><div class="stat-top">Planned deliveries <span class="stat-icon">🗓️</span></div><strong id="deliveryCount">0</strong><small>In the current optimized plan</small></div>
+    </section>
+
+    <div class="section-heading">
+      <div><h2>Water demand and tanker planning</h2><div class="sub">Add local data, then generate a delivery priority list</div></div>
+    </div>
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-title"><h3>Neighbourhood water status</h3><span class="pill">AREA MONITOR</span></div>
+        <div class="area-list" id="areaList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h3>Add a service area</h3><span class="pill">NEW ENTRY</span></div>
+        <form id="areaForm">
+          <div class="form-grid">
+            <div class="field full"><label for="areaName">Area / neighbourhood name</label><input id="areaName" required placeholder="e.g. Green Park"></div>
+            <div class="field"><label for="population">People affected</label><input id="population" type="number" min="1" required placeholder="e.g. 1200"></div>
+            <div class="field"><label for="tankLevel">Current tank level (%)</label><input id="tankLevel" type="number" min="0" max="100" required placeholder="e.g. 20"></div>
+            <div class="field"><label for="hours">Hours since last supply</label><input id="hours" type="number" min="0" required placeholder="e.g. 36"></div>
+            <div class="field"><label for="distance">Distance from depot (km)</label><input id="distance" type="number" min="0" step="0.1" required placeholder="e.g. 4.5"></div>
+          </div>
+          <div class="form-actions"><button class="primary" type="submit">＋ Add area</button><button class="secondary" type="reset">Clear</button></div>
+        </form>
+        <div class="notice">Demo note: enter estimated or sample values. A real deployment would connect to tank-level sensors, municipal supply schedules and verified road-route data.</div>
+      </section>
+    </div>
+
+    <div class="content-grid" style="margin-top:16px">
+      <section class="panel">
+        <div class="panel-title"><h3>Optimized tanker delivery plan</h3><span class="pill">PRIORITY ORDER</span></div>
+        <p class="sub" style="margin:0 0 14px">The demo ranks areas using low tank level, population, waiting time and distance from the depot.</p>
+        <div class="route-list" id="routeList"><div class="empty">Select “Optimize tanker plan” to generate a delivery order.</div></div>
+        <div class="form-actions"><button class="primary" id="optimizeBtn" type="button">⚡ Optimize tanker plan</button><button class="secondary" id="resetBtn" type="button">Reset sample data</button></div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h3>Delivery log</h3><span class="pill">ACTIVITY</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Area</th><th>Tank level</th><th>Status</th><th>Action</th></tr></thead><tbody id="deliveryLog"></tbody></table>
+        </div>
+        <div id="logEmpty" class="empty">No deliveries marked yet.</div>
+      </section>
+    </div>
+  </main>
+  <footer>WaterFlow prototype • Sample data only • Not connected to a live municipal water system</footer>
+
+  <script>
+    const sampleAreas = [
+      { id: 1, name: "Lakeview Layout", population: 1800, level: 18, hours: 42, distance: 3.2, delivered: false },
+      { id: 2, name: "Greenfield Colony", population: 950, level: 52, hours: 18, distance: 5.1, delivered: false },
+      { id: 3, name: "Shanti Nagar", population: 2400, level: 12, hours: 56, distance: 7.4, delivered: false },
+      { id: 4, name: "Hilltop Extension", population: 700, level: 76, hours: 10, distance: 2.1, delivered: false }
+    ];
+    let areas = sampleAreas.map(a => ({...a}));
+    let nextId = 5;
+    let plan = [];
+
+    const $ = id => document.getElementById(id);
+    const priorityFor = a => a.level <= 25 ? "High" : a.level <= 50 ? "Medium" : "Low";
+    const scoreFor = a => {
+      // Transparent demo scoring formula; higher score means more urgent.
+      const levelNeed = (100 - a.level) * 0.45;
+      const waitingNeed = Math.min(a.hours, 72) * 0.45;
+      const populationNeed = Math.min(a.population / 100, 30) * 0.25;
+      const distancePenalty = a.distance * 0.8;
+      return Math.max(0, levelNeed + waitingNeed + populationNeed - distancePenalty);
+    };
+
+    function renderAreas() {
+      $("areaList").innerHTML = areas.map(a => {
+        const p = priorityFor(a);
+        const barClass = a.level <= 25 ? "low" : a.level <= 50 ? "mid" : "";
+        return `<article class="area">
+          <div><h4>${escapeHTML(a.name)}</h4>
+            <div class="area-meta">${a.population.toLocaleString()} people • ${a.hours} hrs since last supply • ${a.distance} km from depot</div>
+            <span class="priority ${p.toLowerCase()}">${p} priority</span>
+          </div>
+          <div class="level-wrap"><div class="level-label"><span>Tank level</span><b>${a.level}%</b></div>
+            <div class="bar ${barClass}"><span style="width:${a.level}%"></span></div>
+          </div>
+        </article>`;
+      }).join("");
+      $("areaCount").textContent = areas.length;
+      $("criticalCount").textContent = areas.filter(a => a.level <= 25 && !a.delivered).length;
+    }
+
+    function renderPlan() {
+      if (!plan.length) {
+        $("routeList").innerHTML = '<div class="empty">Select “Optimize tanker plan” to generate a delivery order.</div>';
+      } else {
+        $("routeList").innerHTML = plan.map((a, i) => `
+          <div class="route-item">
+            <div class="route-number">${i + 1}</div>
+            <div><strong>${escapeHTML(a.name)}</strong><small>${a.level}% tank • ${a.hours} hrs waiting • ${a.distance} km from depot</small></div>
+            <div class="route-score">Score ${scoreFor(a).toFixed(1)}</div>
+          </div>`).join("");
+      }
+      $("deliveryCount").textContent = plan.filter(a => !a.delivered).length;
+    }
+
+    function renderLog() {
+      const delivered = areas.filter(a => a.delivered);
+      $("deliveryLog").innerHTML = delivered.map(a => `<tr>
+        <td><strong>${escapeHTML(a.name)}</strong></td><td>${a.level}%</td><td><span class="priority low">Delivered</span></td>
+        <td><button class="danger" onclick="undoDelivery(${a.id})">Undo</button></td>
+      </tr>`).join("");
+      $("logEmpty").style.display = delivered.length ? "none" : "block";
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    }
+
+    $("areaForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = $("areaName").value.trim();
+      const population = Number($("population").value);
+      const level = Number($("tankLevel").value);
+      const hours = Number($("hours").value);
+      const distance = Number($("distance").value);
+      if (!name || population < 1 || level < 0 || level > 100 || hours < 0 || distance < 0) {
+        alert("Please enter valid values for all fields.");
+        return;
+      }
+      areas.push({ id: nextId++, name, population, level, hours, distance, delivered: false });
+      plan = [];
+      event.target.reset();
+      renderAll();
+    });
+
+    $("optimizeBtn").addEventListener("click", () => {
+      plan = areas.filter(a => !a.delivered).sort((a, b) => scoreFor(b) - scoreFor(a));
+      renderPlan();
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      areas = sampleAreas.map(a => ({...a}));
+      nextId = 5;
+      plan = [];
+      renderAll();
+    });
+
+    function undoDelivery(id) {
+      const area = areas.find(a => a.id === id);
+      if (area) area.delivered = false;
+      plan = [];
+      renderAll();
+    }
+
+    function renderAll() {
+      renderAreas();
+      renderPlan();
+      renderLog();
+    }
+
+    // Demo action: clicking a planned stop marks it as delivered.
+    $("routeList").addEventListener("click", event => {
+      const item = event.target.closest(".route-item");
+      if (!item || !plan.length) return;
+      const index = [...$("routeList").children].indexOf(item);
+      const area = plan[index];
+      if (area && confirm(`Mark ${area.name} as delivered?`)) {
+        area.delivered = true;
+        plan = plan.filter(a => a.id !== area.id);
+        renderAll();
+      }
+    });
+
+    $("todayLabel").textContent = new Date().toLocaleDateString(undefined, { day:"numeric", month:"short", year:"numeric" });
+    renderAll();
+  </script>
+</body>
+</html>
